@@ -2,7 +2,7 @@
 
 PHP >= 8.4 database-independent schema validation, structured migration planning, file queues and PHP metadata
 generation. Schema validation and planning run without a database connection. MIT © 2026 Mylnikov Denis.
-Target release: 0.1.0; preparation does not create a tag or publish a package.
+Version 0.1.0 is available on [Packagist](https://packagist.org/packages/denetorus/galaxy-db-migration).
 [Русское руководство](README.ru.md). Design rationale: [ADR EN](docs/adr/ADR-001-GalaxyDBMigration.md),
 [ADR RU](docs/adr/ADR-001-GalaxyDBMigration.ru.md).
 
@@ -46,8 +46,8 @@ Use a table template for shared fields. For example, move `id` and the primary k
 
 ## Install and verify independently
 
-After 0.1.0 is actually published: `composer require denetorus/galaxy-db-migration:^0.1.0`.
-Before publication use an independent local consumer:
+Install version 0.1.0 with Composer: `composer require denetorus/galaxy-db-migration:0.1.0`.
+To test a local checkout, use a separate Composer project:
 
 ```text
 php tests/create-consumer.php /absolute/new-common-consumer /absolute/GalaxyDBMigration
@@ -59,7 +59,7 @@ composer check-platform-reqs
 
 The external fixture alone declares a path repository, symlink=false and version 0.1.0.
 This verifies local files, not Packagist or a published tag. The release manifest has no version,
-repositories or fixture dependencies; its version will come from the future release tag.
+repositories or fixture dependencies; its version comes from the release tag.
 
 ## Example 1: a structured plan, no SQL or database
 
@@ -143,10 +143,10 @@ Constructor options: migrationsDirectory,targetSchemaFile,baseSchemaFile. Pendin
 for the next file. Invalid formats/operations throw InvalidArgumentException/JsonException; I/O failures
 throw RuntimeException.
 
-## Checks and release order
+## Development checks
 
 `php tests/standalone.php` needs no dependencies; `php -n tests/standalone.php` runs without PDO.
 `php tests/standalone.php CONSUMER/vendor/autoload.php` verifies installed classes without source overrides.
 Run `php tests/lint.php` and `composer validate --strict`. Tests retain their own random temporary fixtures.
-Ubuntu PHP 8.4 CI verifies the standalone planner and consumer; hosted CI has not been run during preparation.
+CI verifies the standalone planner and an independent consumer on Ubuntu with PHP 8.4.
 `GalaxyDBMigrationPostgres` is an example of a database-specific implementation.

@@ -1,7 +1,7 @@
 # GalaxyDBMigration — руководство пользователя
 
 Общий компонент для PHP >= 8.4: проверка JSON-схемы, структурированные операции миграции,
-очередь файлов и генерация PHP-метаданных. Проверка схемы и планирование выполняются без подключения к БД. MIT © 2026 Mylnikov Denis. Целевая версия — 0.1.0; тег и публикация этой подготовкой не создаются.
+очередь файлов и генерация PHP-метаданных. Проверка схемы и планирование выполняются без подключения к БД. MIT © 2026 Mylnikov Denis. Версия 0.1.0 доступна на [Packagist](https://packagist.org/packages/denetorus/galaxy-db-migration).
 English: [README.md](README.md). Решения/причины: [ADR EN](docs/adr/ADR-001-GalaxyDBMigration.md),
 [ADR RU](docs/adr/ADR-001-GalaxyDBMigration.ru.md).
 
@@ -45,8 +45,8 @@ foreach ($operations as $operation) {
 
 ## Установка и автономная проверка
 
-После публикации 0.1.0: `composer require denetorus/galaxy-db-migration:^0.1.0`.
-До публикации проверьте отдельный локальный consumer, не меняя production manifest:
+Установка версии 0.1.0 через Composer: `composer require denetorus/galaxy-db-migration:0.1.0`.
+Для проверки локальной копии используйте отдельный Composer-проект:
 
 ```text
 php tests/create-consumer.php /absolute/new-common-consumer /absolute/GalaxyDBMigration
@@ -58,7 +58,7 @@ composer check-platform-reqs
 
 Генератор consumer создаёт внешний path repository symlink=false с fixture-version 0.1.0.
 Это проверка локальных файлов, не установка из Packagist и не опубликованный tag. В самом пакете
-нет version/repositories/fixture dependencies. Реальная версия определяется будущим release tag.
+нет version/repositories/fixture dependencies. Версия пакета определяется тегом выпуска.
 
 ## Пример 1: структурированный план без SQL и БД
 
@@ -145,10 +145,10 @@ generatePhpSchema,executeMigrations. GMigrator делегирует DB validatio
 targetSchemaFile,baseSchemaFile. Pending queue даёт projected base для следующего файла. Ошибки
 формата/неподдерживаемого изменения: InvalidArgumentException/JsonException; I/O — RuntimeException.
 
-## Тесты и выпуск
+## Проверки для разработки
 
 `php tests/standalone.php` без dependencies; `php -n tests/standalone.php` без PDO;
 `php tests/standalone.php CONSUMER/vendor/autoload.php` проверяет installed classes без source override.
 `php tests/lint.php` и `composer validate --strict`. Тесты оставляют только собственные random temp fixtures.
-CI PHP 8.4 Ubuntu проверяет common и независимый consumer. Hosted CI до публикации не выполнялся.
+CI проверяет планировщик и независимый Composer-проект на Ubuntu с PHP 8.4.
 `GalaxyDBMigrationPostgres` — пример реализации для конкретной СУБД.
