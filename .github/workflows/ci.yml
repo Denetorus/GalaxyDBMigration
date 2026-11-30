@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  standalone:
+    runs-on: ubuntu-latest
+    env:
+      COMPOSER_AUTH: '{}'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.4'
+          tools: composer:2.11.2
+          coverage: none
+      - name: Validate and lint
+        run: |
+          composer validate --strict --no-check-publish --no-interaction
+          php tests/lint.php
+      - name: Test without PDO or dependencies
+        run: php -n tests/standalone.php
+      - name: Create independent stable-version fixture
+        run: php tests/create-consumer.php "$RUNNER_TEMP/common-consumer" "$GITHUB_WORKSPACE"
+      - name: Install and test independent consumer
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/common-consumer"
+          composer install --no-dev --no-scripts --no-plugins --prefer-dist --no-interaction --no-progress
+          composer dump-autoload --no-dev --optimize --strict-psr --no-scripts --no-plugins
+          composer check-platform-reqs --no-dev
+          cd "$GITHUB_WORKSPACE"
+          php tests/standalone.php "$RUNNER_TEMP/common-consumer/vendor/autoload.php"
