@@ -4,7 +4,7 @@ PHP >= 8.4 database-independent schema validation, structured migration planning
 generation. Schema validation and planning run without a database connection. MIT © 2026 Mylnikov Denis.
 Version 0.1.0 is available on [Packagist](https://packagist.org/packages/denetorus/galaxy-db-migration).
 [Русское руководство](README.ru.md). Design rationale: [ADR EN](docs/adr/ADR-001-GalaxyDBMigration.md),
-[ADR RU](docs/adr/ADR-001-GalaxyDBMigration.ru.md).
+[ADR RU](docs/adr/ADR-001-GalaxyDBMigration.ru.md). [CHECK IN ADR](docs/adr/ADR-002-CHECK-IN.md).
 
 ## Build your first plan without a database
 
@@ -46,7 +46,7 @@ Use a table template for shared fields. For example, move `id` and the primary k
 
 ## Install and verify independently
 
-Install version 0.1.0 with Composer: `composer require denetorus/galaxy-db-migration:0.1.0`.
+Install the 0.2 series after release with `composer require denetorus/galaxy-db-migration:^0.2.0`.
 To test a local checkout, use a separate Composer project:
 
 ```text
@@ -57,7 +57,7 @@ composer dump-autoload --optimize --strict-psr --no-scripts --no-plugins
 composer check-platform-reqs
 ```
 
-The external fixture alone declares a path repository, symlink=false and version 0.1.0.
+The external fixture alone declares a path repository, symlink=false and version 0.2.0.
 This verifies local files, not Packagist or a published tag. The release manifest has no version,
 repositories or fixture dependencies; its version comes from the release tag.
 
@@ -107,6 +107,8 @@ cycles and unknown parents are rejected. {table} expands in index/constraint nam
 validation. Foreign keys specify columns/references.table/references.columns; types/order must match
 a primary/unique target. onDelete supports restrict or setNull (nullable local columns required).
 Checks compare one column with a typed literal using =/!=/</<=/>/>=, or isNull/isNotNull without a value.
+Use `"operator": "in", "value": ["queued", "running"]` for membership in a nonempty list.
+Each list item must match the column type (integer, boolean, or string). Null items are rejected.
 
 ## Explicit operations
 

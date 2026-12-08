@@ -54,6 +54,35 @@ $base = ['columns' => ['id' => ['type' => 'integer', 'bits' => 32],
         'value' => ['type' => 'string', 'nullable' => true]], 'primaryKey' => ['id']];
 $empty = '{"tables":{}}';
 $initial = $schema($base);
+$membership = $base + ['checks' => [
+    'value_ck' => ['column' => 'value', 'operator' => 'in', 'value' => ["O'Reilly", 'queued']],
+    'id_ck' => ['column' => 'id', 'operator' => 'in', 'value' => [-2147483648, 1]],
+]];
+$parsed = SchemaPlanner::parseSchemaDefinition($schema($membership))['records']['checks'];
+$verify($parsed === $membership['checks']);
+$verify(SchemaPlanner::buildSchemaDiffOperations($initial, $schema($membership))[0]['kind'] === 'addCheck');
+foreach ([null, [], 'queued', ['active' => 'queued'], (object) ['queued'], [null], [true], [1], [1.5], [['queued']]]
+    as $invalid) {
+    $bad = $membership;
+    $bad['checks']['value_ck']['value'] = $invalid;
+    $reject(fn () => SchemaPlanner::parseSchemaDefinition($schema($bad)));
+}
+$bad = $membership;
+$bad['checks']['id_ck']['value'] = [2147483648];
+$reject(fn () => SchemaPlanner::parseSchemaDefinition($schema($bad)));
+$bad = $membership;
+$bad['columns']['value'] = ['type' => 'json'];
+$reject(fn () => SchemaPlanner::parseSchemaDefinition($schema($bad)));
+$bad = $membership;
+$bad['checks']['value_ck']['value'] = ["bad\0value"];
+$reject(fn () => SchemaPlanner::parseSchemaDefinition($schema($bad)));
+$singleton = $membership;
+$singleton['checks']['value_ck']['value'] = ['only'];
+$verify(SchemaPlanner::parseSchemaDefinition($schema($singleton))['records']['checks']['value_ck']['value'] === ['only']);
+$template = ['templates' => ['fixture' => $membership], 'tables' => ['records' => ['template' => 'fixture']]];
+$verify(SchemaPlanner::parseSchemaDefinition($json($template))['records']['checks'] === $parsed);
+$template['templates']['fixture']['checks']['value_ck']['value'] = (object) ['queued'];
+$reject(fn () => SchemaPlanner::parseSchemaDefinition($json($template)));
 $verify(SchemaPlanner::parseSchemaDefinition($empty) === []);
 $operations = SchemaPlanner::buildSchemaDiffOperations(null, $initial);
 $verify(array_column($operations, 'kind') === ['createTable'] && !array_key_exists('sql', $operations[0]));

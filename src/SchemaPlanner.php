@@ -41,6 +41,7 @@ final class SchemaPlanner
             )) {
             throw new InvalidArgumentException('Expected a tables map.');
         }
+        self::validateCheckListShapes($config);
         $schema['tables'] = self::buildTableDefinitionsFromTemplates($schema);
         foreach ($schema['tables'] as $name => $table) {
 
@@ -108,6 +109,26 @@ final class SchemaPlanner
         return self::validateTableConstraints($schema['tables']);
 
     }
+
+    private static function validateCheckListShapes(string $config): void
+    {
+
+        // Associative decoding treats {"0":"x"} and ["x"] alike.
+        $schema = json_decode($config, false, 64, JSON_THROW_ON_ERROR);
+        foreach ([$schema->tables ?? [], $schema->templates ?? []] as $definitions) {
+
+            foreach ((array) $definitions as $table) {
+                foreach ((array) ($table->checks ?? []) as $check) {
+                    if (($check->operator ?? null) === 'in' && !is_array($check->value ?? null)) {
+                        throw new InvalidArgumentException('CHECK IN requires a nonempty list of typed literals.');
+                    }
+                }
+            }
+
+        }
+
+    }
+
 
     private static function buildTableDefinitionsFromTemplates(array $schema): array
     {
@@ -843,12 +864,20 @@ final class SchemaPlanner
 
                     $column = $table['columns'][$check['column']];
                     $value = $check['value'] ?? null;
-                    if (!in_array($operator, ['=', '!=', '<', '<=', '>', '>='], true) || $value === null
+                    if (!in_array($operator, ['=', '!=', '<', '<=', '>', '>=', 'in'], true) || $value === null
                         || !in_array($column['type'], ['integer', 'boolean', 'string'], true)) {
                         throw new InvalidArgumentException('CHECK requires a supported comparison with a typed literal.');
                     }
+                    if ($operator === 'in' && (!is_array($value) || !array_is_list($value) || $value === [])) {
+                        throw new InvalidArgumentException('CHECK IN requires a nonempty list of typed literals.');
+                    }
                     unset($column['generated'], $column['length']);
-                    self::parseColumnDefinition(array_replace($column, ['default' => $value]));
+                    foreach ($operator === 'in' ? $value : [$value] as $literal) {
+                        if ($literal === null) {
+                            throw new InvalidArgumentException('CHECK comparison literals cannot be null.');
+                        }
+                        self::parseColumnDefinition(array_replace($column, ['default' => $literal]));
+                    }
                     $normalized['value'] = $value;
 
                 }

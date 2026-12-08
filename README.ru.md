@@ -3,7 +3,7 @@
 Общий компонент для PHP >= 8.4: проверка JSON-схемы, структурированные операции миграции,
 очередь файлов и генерация PHP-метаданных. Проверка схемы и планирование выполняются без подключения к БД. MIT © 2026 Mylnikov Denis. Версия 0.1.0 доступна на [Packagist](https://packagist.org/packages/denetorus/galaxy-db-migration).
 English: [README.md](README.md). Решения/причины: [ADR EN](docs/adr/ADR-001-GalaxyDBMigration.md),
-[ADR RU](docs/adr/ADR-001-GalaxyDBMigration.ru.md).
+[ADR RU](docs/adr/ADR-001-GalaxyDBMigration.ru.md). [ADR по CHECK IN](docs/adr/ADR-002-CHECK-IN.ru.md).
 
 ## Первый план без подключения к БД
 
@@ -45,7 +45,7 @@ foreach ($operations as $operation) {
 
 ## Установка и автономная проверка
 
-Установка версии 0.1.0 через Composer: `composer require denetorus/galaxy-db-migration:0.1.0`.
+После выпуска версии 0.2 установите её через `composer require denetorus/galaxy-db-migration:^0.2.0`.
 Для проверки локальной копии используйте отдельный Composer-проект:
 
 ```text
@@ -56,7 +56,7 @@ composer dump-autoload --optimize --strict-psr --no-scripts --no-plugins
 composer check-platform-reqs
 ```
 
-Генератор consumer создаёт внешний path repository symlink=false с fixture-version 0.1.0.
+Генератор consumer создаёт внешний path repository symlink=false с fixture-version 0.2.0.
 Это проверка локальных файлов, не установка из Packagist и не опубликованный tag. В самом пакете
 нет version/repositories/fixture dependencies. Версия пакета определяется тегом выпуска.
 
@@ -109,6 +109,9 @@ string (optional positive length), binary,json,boolean,localDateTime,instant. nu
 FK columns/references.table/references.columns должны соответствовать PK/unique target по типам/порядку.
 onDelete:restrict или setNull (локальные столбцы nullable). CHECK — один column, typed comparison
 =/!=/</<=/>/>= с value либо isNull/isNotNull без value.
+Для проверки принадлежности используйте `"operator": "in", "value": ["queued", "running"]`.
+Список должен быть непустым. Каждый элемент должен совпадать с типом столбца (integer, boolean или string).
+Элементы null запрещены.
 
 ## Явные операции
 
